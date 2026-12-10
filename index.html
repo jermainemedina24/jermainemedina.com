@@ -34,7 +34,7 @@ figure:hover img{opacity:.88}
 .about p{margin-bottom:1.1em}
 .about a{color:var(--ink)}
 footer{text-align:center;padding:0 clamp(20px,4vw,56px) 36px;font-size:13px;color:var(--mute)}
-#lb{position:fixed;inset:0;background:#000;--ink:#f2f2f2;--mute:#9a9a9a;display:none;flex-direction:column;z-index:10;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#lb{touch-action:pan-y;position:fixed;inset:0;background:#000;--ink:#f2f2f2;--mute:#9a9a9a;display:none;flex-direction:column;z-index:10;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 #lb.open{display:flex;animation:in .25s ease}
 @keyframes in{from{opacity:0}}
 #lb .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:0 clamp(16px,6vw,96px);min-height:0}
@@ -188,6 +188,14 @@ document.getElementById("close").onclick=close;
 document.getElementById("prev").onclick=function(){open(idx-1)};
 document.getElementById("next").onclick=function(){open(idx+1)};
 lb.addEventListener("click",function(e){if(e.target.classList.contains("stage"))close()});
+var sx=0,sy=0,tracking=false;
+lb.addEventListener("touchstart",function(e){if(e.touches.length!==1){tracking=false;return}tracking=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+lb.addEventListener("touchend",function(e){
+  if(!tracking)return;tracking=false;
+  var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){open(dx<0?idx+1:idx-1)}
+},{passive:true});
+lb.addEventListener("touchcancel",function(){tracking=false},{passive:true});
 document.addEventListener("keydown",function(e){
   if(!lb.classList.contains("open"))return;
   if(e.key==="Escape")close();
